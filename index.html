@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>菜逼爸教練 — 內容創作工作流 v2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: #0a0a0f;
+    color: #e8e8ed;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 60px 24px 20px;
+  }
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff6b3520, #ffd93d20);
+    border: 1px solid #ff6b3540;
+    border-radius: 100px;
+    padding: 6px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #ffd93d;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff 0%, #a8a8b3 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .header p {
+    font-size: 15px;
+    color: #8888a0;
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ── Role Legend ── */
+  .role-legend {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 24px 24px 0;
+    flex-wrap: wrap;
+  }
+  .role-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .role-chip.creator {
+    background: #3b82f620;
+    border: 1px solid #3b82f640;
+    color: #60a5fa;
+  }
+  .role-chip.claude-role {
+    background: #d4a57420;
+    border: 1px solid #d4a57440;
+    color: #d4a574;
+  }
+  .role-chip.voiceover {
+    background: #a78bfa20;
+    border: 1px solid #a78bfa40;
+    color: #a78bfa;
+  }
+  .role-chip.editor {
+    background: #f472b620;
+    border: 1px solid #f472b640;
+    color: #f472b6;
+  }
+  .role-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .role-dot.c-creator { background: #3b82f6; }
+  .role-dot.c-claude { background: #d4a574; }
+  .role-dot.c-voice { background: #a78bfa; }
+  .role-dot.c-editor { background: #f472b6; }
+
+  /* ── Pipeline Overview ── */
+  .pipeline-strip {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    padding: 36px 24px 8px;
+    flex-wrap: wrap;
+  }
+  .pip-dot {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+    cursor: default; transition: transform 0.2s;
+  }
+  .pip-dot:hover { transform: scale(1.15); }
+  .pip-arrow { color: #333; font-size: 20px; margin: 0 6px; flex-shrink: 0; }
+  .pip-dot.s1 { background: linear-gradient(135deg, #ffd93d, #ff9500); }
+  .pip-dot.s2 { background: linear-gradient(135deg, #34c759, #30b0c7); }
+  .pip-dot.s3 { background: linear-gradient(135deg, #5ac8fa, #007aff); }
+  .pip-dot.s4 { background: linear-gradient(135deg, #af52de, #5856d6); }
+  .pip-dot.s5 { background: linear-gradient(135deg, #ff375f, #ff6b81); }
+  .pip-dot.s6 { background: linear-gradient(135deg, #ff9500, #ff2d55); }
+
+  .pipeline-labels {
+    display: flex; justify-content: center; gap: 28px;
+    padding: 8px 24px 12px; flex-wrap: wrap;
+  }
+  .pip-label { font-size: 11px; color: #666; text-align: center; width: 64px; }
+
+  /* ── Pain Points Section ── */
+  .pain-section {
+    max-width: 900px; margin: 0 auto;
+    padding: 20px 24px 36px;
+  }
+  .pain-section h2 {
+    font-size: 16px; font-weight: 700; color: #ff6b6b;
+    margin-bottom: 16px; text-align: center;
+    letter-spacing: 1px;
+  }
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .pain-card {
+    background: #1a1019;
+    border: 1px solid #2d1a2a;
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .pain-card .pain-icon { font-size: 20px; margin-bottom: 8px; }
+  .pain-card .pain-title {
+    font-size: 13px; font-weight: 700; color: #ff8a8a; margin-bottom: 6px;
+  }
+  .pain-card .pain-problem {
+    font-size: 11px; color: #886; line-height: 1.5; margin-bottom: 8px;
+  }
+  .pain-card .pain-solve {
+    font-size: 11px; color: #6b9; line-height: 1.5;
+    padding-top: 8px; border-top: 1px solid #2d1a2a;
+  }
+
+  /* ── Stage Cards ── */
+  .stages {
+    max-width: 900px; margin: 0 auto;
+    padding: 0 24px 40px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+
+  .stage-card {
+    background: #141419;
+    border: 1px solid #1e1e28;
+    border-radius: 20px;
+    padding: 32px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .stage-card:hover { border-color: #333; }
+  .stage-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+  }
+  .stage-card.s1::before { background: linear-gradient(90deg, #ffd93d, #ff9500); }
+  .stage-card.s2::before { background: linear-gradient(90deg, #34c759, #30b0c7); }
+  .stage-card.s3::before { background: linear-gradient(90deg, #5ac8fa, #007aff); }
+  .stage-card.s4::before { background: linear-gradient(90deg, #af52de, #5856d6); }
+  .stage-card.s5::before { background: linear-gradient(90deg, #ff375f, #ff6b81); }
+  .stage-card.s6::before { background: linear-gradient(90deg, #ff9500, #ff2d55); }
+
+  .stage-header {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 6px;
+  }
+  .stage-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .s1 .stage-icon { background: linear-gradient(135deg, #ffd93d20, #ff950020); }
+  .s2 .stage-icon { background: linear-gradient(135deg, #34c75920, #30b0c720); }
+  .s3 .stage-icon { background: linear-gradient(135deg, #5ac8fa20, #007aff20); }
+  .s4 .stage-icon { background: linear-gradient(135deg, #af52de20, #5856d620); }
+  .s5 .stage-icon { background: linear-gradient(135deg, #ff375f20, #ff6b8120); }
+  .s6 .stage-icon { background: linear-gradient(135deg, #ff950020, #ff2d5520); }
+
+  .stage-num {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 2px;
+  }
+  .s1 .stage-num { color: #ffd93d; }
+  .s2 .stage-num { color: #34c759; }
+  .s3 .stage-num { color: #5ac8fa; }
+  .s4 .stage-num { color: #af52de; }
+  .s5 .stage-num { color: #ff375f; }
+  .s6 .stage-num { color: #ff9500; }
+
+  .stage-title { font-size: 20px; font-weight: 700; color: #fff; }
+
+  /* Role tags next to title */
+  .stage-roles {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    padding-left: 68px; margin-bottom: 12px;
+  }
+  .role-mini {
+    font-size: 10px; font-weight: 600;
+    padding: 2px 10px; border-radius: 100px;
+    letter-spacing: 0.5px;
+  }
+  .role-mini.lead { border-width: 1.5px; border-style: solid; }
+  .role-mini.assist { border-width: 1px; border-style: dashed; opacity: 0.7; }
+  .role-mini.rm-creator { color: #60a5fa; border-color: #3b82f640; background: #3b82f610; }
+  .role-mini.rm-claude { color: #d4a574; border-color: #d4a57440; background: #d4a57410; }
+  .role-mini.rm-voice { color: #a78bfa; border-color: #a78bfa40; background: #a78bfa10; }
+  .role-mini.rm-editor { color: #f472b6; border-color: #f472b640; background: #f472b610; }
+
+  .stage-goal {
+    font-size: 13px; color: #8888a0;
+    margin-bottom: 20px; padding-left: 68px;
+  }
+
+  /* Sub-steps */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px; padding-left: 68px;
+  }
+  .step-item {
+    background: #1a1a22; border: 1px solid #24242e;
+    border-radius: 12px; padding: 16px;
+    transition: background 0.2s;
+  }
+  .step-item:hover { background: #1f1f2a; }
+  .step-label {
+    font-size: 11px; font-weight: 600; color: #555;
+    margin-bottom: 6px; letter-spacing: 1px;
+  }
+  .step-title { font-size: 14px; font-weight: 600; color: #ddd; margin-bottom: 6px; }
+  .step-desc { font-size: 12px; color: #777; line-height: 1.5; }
+
+  /* Deliverables */
+  .deliverables {
+    padding-left: 68px; margin-top: 16px;
+  }
+  .deliv-title {
+    font-size: 12px; font-weight: 700; color: #556;
+    letter-spacing: 1px; margin-bottom: 10px;
+  }
+  .deliv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+  }
+  .deliv-item {
+    background: linear-gradient(135deg, #1a1a2208, #1e1e2808);
+    border: 1px solid #2a2a36;
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .deliv-item .deliv-label {
+    font-size: 10px; font-weight: 700; color: #d4a574;
+    letter-spacing: 1px; margin-bottom: 4px;
+  }
+  .deliv-item .deliv-name {
+    font-size: 13px; font-weight: 600; color: #ccc; margin-bottom: 4px;
+  }
+  .deliv-item .deliv-desc {
+    font-size: 11px; color: #666; line-height: 1.4;
+  }
+
+  /* Tool tags */
+  .tools-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding-left: 68px; margin-top: 16px;
+  }
+  .tool-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #1a1a22; border: 1px solid #2a2a36;
+    border-radius: 100px; padding: 4px 12px;
+    font-size: 11px; color: #999;
+  }
+  .tool-tag .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .dot.green { background: #34c759; }
+  .dot.yellow { background: #ffd93d; }
+  .dot.blue { background: #5ac8fa; }
+
+  /* ── Connector ── */
+  .connector { display: flex; justify-content: center; padding: 4px 0; }
+  .connector-line {
+    width: 2px; height: 24px;
+    background: linear-gradient(180deg, #333, #1a1a22);
+    border-radius: 2px;
+  }
+
+  /* ── Handoff Arrow ── */
+  .handoff {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; padding: 8px 0;
+  }
+  .handoff-line {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, #333, #555, #333);
+  }
+  .handoff-label {
+    font-size: 11px; color: #555; font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; padding: 40px 24px 60px;
+    border-top: 1px solid #1a1a22;
+    max-width: 900px; margin: 0 auto;
+  }
+  .footer p { font-size: 12px; color: #444; }
+  .version {
+    display: inline-block; background: #141419;
+    border: 1px solid #1e1e28; border-radius: 6px;
+    padding: 2px 10px; font-size: 11px; color: #555;
+    margin-top: 8px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .stage-goal, .steps-grid, .tools-row, .deliverables, .stage-roles {
+      padding-left: 0; margin-left: 0;
+    }
+    .steps-grid, .deliv-grid, .pain-grid { grid-template-columns: 1fr; }
+    .pipeline-strip { gap: 0; }
+    .pip-arrow { margin: 0 3px; font-size: 16px; }
+    .pip-dot { width: 38px; height: 38px; font-size: 16px; }
+    .role-legend { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-badge">CONTENT CREATION SOP v2.0</div>
+  <h1>菜逼爸教練<br>內容創作工作流</h1>
+  <p>從一個靈感到一支影片上架 — 完整六階段流程與角色分工</p>
+</div>
+
+<!-- Role Legend -->
+<div class="role-legend">
+  <span class="role-chip creator"><span class="role-dot c-creator"></span>菜逼爸（創作者 + 配音）</span>
+  <span class="role-chip claude-role"><span class="role-dot c-claude"></span>Claude（企劃製作人）</span>
+  <span class="role-chip editor"><span class="role-dot c-editor"></span>剪輯師</span>
+</div>
+
+<!-- Pipeline Overview -->
+<div class="pipeline-strip">
+  <div class="pip-dot s1" title="靈感發想">💡</div>
+  <span class="pip-arrow">›</span>
+  <div class="pip-dot s2" title="SEO 研究">🔍</div>
+  <span class="pip-arrow">›</span>
+  <div class="pip-dot s3" title="企劃包">📋</div>
+  <span class="pip-arrow">›</span>
+  <div class="pip-dot s4" title="素材篩選生成">🎨</div>
+  <span class="pip-arrow">›</span>
+  <div class="pip-dot s5" title="剪輯設計">✂️</div>
+  <span class="pip-arrow">›</span>
+  <div class="pip-dot s6" title="後製上架">🚀</div>
+</div>
+<div class="pipeline-labels">
+  <div class="pip-label">靈感發想</div>
+  <div class="pip-label">SEO 研究</div>
+  <div class="pip-label">企劃包</div>
+  <div class="pip-label">素材生成</div>
+  <div class="pip-label">剪輯設計</div>
+  <div class="pip-label">後製上架</div>
+</div>
+
+<!-- Pain Points -->
+<div class="pain-section">
+  <h2>已確認的製作痛點與解法</h2>
+  <div class="pain-grid">
+    <div class="pain-card">
+      <div class="pain-icon">🎙️</div>
+      <div class="pain-title">錄音邊改稿</div>
+      <div class="pain-problem">旁白稿太書面，錄音時念起來不順，邊錄邊改浪費大量時間</div>
+      <div class="pain-solve">旁白稿直接寫成「可以念出來」的口語體 + 唸法標記，錄音一次到位</div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-icon">🖼️</div>
+      <div class="pain-title">剪輯時缺素材</div>
+      <div class="pain-problem">企劃只想內容邏輯，沒同步設計畫面，剪到一半才發現素材不夠</div>
+      <div class="pain-solve">旁白與畫面腳本同步產出 + 素材需求清單在拍攝前就備好</div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-icon">⏱️</div>
+      <div class="pain-title">影片超時</div>
+      <div class="pain-problem">腳本沒有時間控制，錄完或剪完才發現太長，被迫刪減或加速</div>
+      <div class="pain-solve">企劃階段鎖死時間預算，預標「刪減候選」段落</div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-icon">🤝</div>
+      <div class="pain-title">剪輯師猜意圖</div>
+      <div class="pain-problem">交接靠口頭說明，剪輯師理解有偏差就要修改，增加來回</div>
+      <div class="pain-solve">結構化「剪輯交接單」：時間碼、畫面、轉場、字卡、音效全標記</div>
+    </div>
+  </div>
+</div>
+
+<!-- Stage Cards -->
+<div class="stages">
+
+  <!-- ===== Stage 1 ===== -->
+  <div class="stage-card s1">
+    <div class="stage-header">
+      <div class="stage-icon">💡</div>
+      <div>
+        <div class="stage-num">Stage 01</div>
+        <div class="stage-title">靈感發想</div>
+      </div>
+    </div>
+    <div class="stage-roles">
+      <span class="role-mini lead rm-creator">菜逼爸 主導</span>
+      <span class="role-mini assist rm-claude">Claude 輔助</span>
+    </div>
+    <div class="stage-goal">從生活與時事中捕捉「鉤子」，用體能教練視角形成獨特切入點</div>
+    <div class="steps-grid">
+      <div class="step-item">
+        <div class="step-label">觸發</div>
+        <div class="step-title">捕捉鉤子</div>
+        <div class="step-desc">時事熱點、日常觀察、家長提問、訓練現場的靈光一閃</div>
+      </div>
+      <div class="step-item">
+        <div class="step-label">轉化</div>
+        <div class="step-title">形成命題</div>
+        <div class="step-desc">一句話說清楚核心問題：「照抄大谷的訓練，一般人真的會變強？」</div>
+      </div>
+      <div class="step-item">
+        <div class="step-label">驗證</div>
+        <div class="step-title">專業角度切入</div>
+        <div class="step-desc">確認能從教練專業帶出獨特觀點，非重複已有內容</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ===== Stage 2 ===== -->
+  <div class="stage-card s2">
+    <div class="stage-header">
+      <div class="stage-icon">🔍</div>
+      <div>
+        <div class="stage-num">Stage 02</div>
+        <div class="stage-title">關鍵字與 SEO 研究</div>
+      </div>
+    </div>
+    <div class="stage-roles">
+      <span class="role-mini lead rm-claude">Claude 主導</span>
+      <span class="role-mini assist rm-creator">菜逼爸 決策</span>
+    </div>
+    <div class="stage-goal">5 分鐘內給出「做 / 不做 / 換角度」的結論 — 有量 × 低競爭</div>
+    <div class="steps-grid">
+      <div class="step-item">
+        <div class="step-label">Step 2-1</div>
+        <div class="step-title">關鍵字發散</div>
+        <div class="step-desc">主關鍵字 → 延伸 → 長尾，展開候選清單</div>
+      </div>
+      <div class="step-item">
+        <div class="step-label">Step 2-2</div>
+        <div class="step-title">Google Trends</div>
+        <div class="step-desc">12 個月長期趨勢 + 3 個月短期熱度</div>
+      </div>
+      <div class="step-item">
+        <div class="step-label">Step 2-3</div>
+        <div class="step-title">Google Ads 篩選</div>
+        <div class="step-desc">搜尋量級距、競爭程度、篩出最佳組合</div>
+      </div>
+      <div class="step-item">
+        <div class="step-label">Step 2-4</div>
+        <div class="step-title">策略決策</div>
+        <div class="step-desc">選定主攻 + 輔助關鍵字，確認搜尋意圖</div>
+      </div>
+    </div>
+    <div class="tools-row">
+      <span class="tool-tag"><span class="dot green"></span>keyword-research.js</span>
+      <span class="tool-tag"><span class="dot green"></span>Google Trends</span>
+      <span class="tool-tag"><span class="dot yellow"></span>Google Ads（待整合）</span>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ===== Stage 3 — THE BIG ONE ===== -->
+  <div class="stage-card s3">
+    <div class="stage-header">
+      <div class="stage-icon">📋</div>
+      <div>
+        <div class="stage-num">Stage 03</div>
+        <div class="stage-title">企劃包（五大產出物）</div>
+      </div>
+    </div>
+    <div class="stage-roles">
+      <span class="role-mini lead rm-claude">Claude 生成</span>
+      <span class="role-mini assist rm-creator">菜逼爸 審核修改</span>
+    </div>
+    <div class="stage-goal">一次產出完整企劃包 — 讓拍攝、配音、剪輯三方都能直接開工</div>
+
+    <div class="deliverables">
+      <div class="deliv-title">DELIVERABLES — 企劃包內容</div>
+      <div class="deliv-grid">
+        <div class="deliv-item">
+          <div class="deliv-label">3-A</div>
+          <div class="deliv-name">影片架構</div>
+          <div class="deliv-desc">段落拆分 + 每段時間預算，企劃階段鎖死總長</div>
+        </div>
+        <div class="deliv-item">
+          <div class="deliv-label">3-B</div>
+          <div class="deliv-name">口語化旁白稿</div>
+          <div class="deliv-desc">含唸法標記：語氣、停頓、重音、語速、刪減候選</div>
+        </div>
+        <div class="deliv-item">
+          <div class="deliv-label">3-C</div>
+          <div class="deliv-name">畫面腳本</div>
+          <div class="deliv-desc">每段旁白 × 對應畫面 × 素材來源，同步設計</div>
+        </div>
+        <div class="deliv-item">
+          <div class="deliv-label">3-D</div>
+          <div class="deliv-name">素材需求清單</div>
+          <div class="deliv-desc">自拍 / 公開素材 / AI 生成，拍攝前就備齊</div>
+        </div>
+        <div class="deliv-item">
+          <div class="deliv-label">3-E</div>
+          <div class="deliv-name">剪輯交接單</div>
+          <div class="deliv-desc">時間碼、轉場、字卡、音效、品牌元素全標記</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tools-row">
+      <span class="tool-tag"><span class="dot yellow"></span>企劃包生成工具（待建）</span>
+      <span class="tool-tag"><span class="dot green"></span>寫作風格系統</span>
+      <span class="tool-tag"><span class="dot blue"></span>Google Drive 協作</span>
+    </div>
+  </div>
+
+  <div class="handoff">
+    <div class="handoff-line"></div>
+    <div class="handoff-label">企劃包完成 → 菜逼爸開始拍攝與錄音</div>
+    <div class="handoff-line"></div>
+  </div>
+
+  <!-- ===== Stage 4 ===== -->
+  <div class="stage-card s4">
+    <div class="stage-header">
+      <div class="stage-icon">🎨</div>
+      <div>
+        <div class="stage-num">Stage 04</div>
+        <div class="stage-title">素材篩選與生成</div>
+      </div>
+    </div>
+    <div class="stage-roles">
+      <span class="role-mini lead rm-creator">菜逼爸 主導</span>
+      <span class="role-mini assist rm-claude">Claude AI 生成</span>
+    </div>
+    <div class="stage-goal">依據素材需求清單（3-D）逐項盤點，補齊所有缺口</div>
+    <div class="steps-grid">
+      <div class="step-item">
+        <div class="step-label">Step 4-1</div>
+        <div class="step-title">盤點現有素材</div>
+        <div class="step-desc">對照清單，標記有 / 沒有 / 需重拍</div>
+      </div>
+      <div class="step-item">
+        <div class="step-label">Step 4-2</div>
+        <div class="step-title">補拍與搜集</div>
+        <div class="step-desc">補拍、截取公開素材、手工製作轉場過場片</div>
+      </div>
+      <div class="step-item">
+        <div class="step-label">Step 4-3</div>
+        <div class="step-title">AI 生成擴充</div>
+        <div class="step-desc">Midjourney 概念圖、情境示意、數據圖表美化</div>
+      </div>
+    </div>
+    <div class="tools-row">
+      <span class="tool-tag"><span class="dot blue"></span>Midjourney</span>
+      <span class="tool-tag"><span class="dot yellow"></span>Prompt 模板（待建）</span>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ===== Stage 5 ===== -->
+  <div class="stage-card s5">
+    <div class="stage-header">
+      <div class="stage-icon">✂️</div>
+      <div>
+        <div class="stage-num">Stage 05</div>
+        <div class="stage-title">剪輯與設計</div>
+      </div>
+    </div>
+    <div class="stage-roles">
+      <span class="role-mini lead rm-creator">菜逼爸 配音+初剪</span>
+      <span class="role-mini lead rm-editor">剪輯師 精剪</span>
+    </div>
+    <div class="stage-goal">自己錄音 + 粗剪，再交給剪輯師依交接單精剪</div>
+    <div class="steps-grid">
+      <div class="step-item">
+        <div class="step-label">Step 5-1</div>
+        <div class="step-title">配音錄製（菜逼爸）</div>
+        <div class="step-desc">依旁白稿（3-B）+ 唸法標記錄製，口語體設計讓錄音一次到位</div>
+      </div>
+      <div class="step-item">
+        <div class="step-label">Step 5-2</div>
+        <div class="step-title">初剪（菜逼爸）</div>
+        <div class="step-desc">依畫面腳本粗剪，對照時間預算，標記超時段落處理方式</div>
+      </div>
+      <div class="step-item">
+        <div class="step-label">Step 5-3</div>
+        <div class="step-title">精剪（剪輯師）</div>
+        <div class="step-desc">依剪輯交接單（3-E）執行：美感、字卡、動畫、音效配樂</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="handoff">
+    <div class="handoff-line"></div>
+    <div class="handoff-label">影片完成 → 進入上架準備</div>
+    <div class="handoff-line"></div>
+  </div>
+
+  <!-- ===== Stage 6 ===== -->
+  <div class="stage-card s6">
+    <div class="stage-header">
+      <div class="stage-icon">🚀</div>
+      <div>
+        <div class="stage-num">Stage 06</div>
+        <div class="stage-title">後製與上架</div>
+      </div>
+    </div>
+    <div class="stage-roles">
+      <span class="role-mini lead rm-claude">Claude 生成</span>
+      <span class="role-mini assist rm-creator">菜逼爸 審核發布</span>
+    </div>
+    <div class="stage-goal">打磨最後一哩路 — 套用寫作系統產出全套上架素材</div>
+
+    <div class="deliverables">
+      <div class="deliv-title">DELIVERABLES — 上架包內容</div>
+      <div class="deliv-grid">
+        <div class="deliv-item">
+          <div class="deliv-label">6-A</div>
+          <div class="deliv-name">封面與推廣圖</div>
+          <div class="deliv-desc">YouTube 縮圖 + 社群推廣圖設計方向</div>
+        </div>
+        <div class="deliv-item">
+          <div class="deliv-label">6-B</div>
+          <div class="deliv-name">標題候選</div>
+          <div class="deliv-desc">5-8 組，過五關檢查，標記心理學策略</div>
+        </div>
+        <div class="deliv-item">
+          <div class="deliv-label">6-C</div>
+          <div class="deliv-name">簡介 + 標籤</div>
+          <div class="deliv-desc">含 SEO 關鍵字佈局的完整簡介</div>
+        </div>
+        <div class="deliv-item">
+          <div class="deliv-label">6-D</div>
+          <div class="deliv-name">CTA 設計</div>
+          <div class="deliv-desc">影片內 + 簡介區 + 釘選留言</div>
+        </div>
+        <div class="deliv-item">
+          <div class="deliv-label">6-E</div>
+          <div class="deliv-name">社群推廣文案</div>
+          <div class="deliv-desc">YouTube 社群、IG、FB、LINE 各平台文案</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tools-row">
+      <span class="tool-tag"><span class="dot green"></span>寫作風格系統</span>
+      <span class="tool-tag"><span class="dot yellow"></span>上架包生成工具（待建）</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <p>菜逼爸教練 — 內容創作工作流 SOP</p>
+  <div class="version">v2.0 — 2026.04.16</div>
+</div>
+
+</body>
+</html>
