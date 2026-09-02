@@ -1,0 +1,905 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 白馬滑雪行程</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #16243B;
+    --slate: #55677E;
+    --mist: #8A9AAE;
+    --ice: #E7EEF4;
+    --line: #D4DEE8;
+    --snow: #FBFCFD;
+    --paper: #F2F5F8;
+    --field: #FFFFFF;
+    --teal: #1F7A8C;
+    --amber-bg: #FBF2DE;
+    --amber-line: #E4D2A4;
+    --booked-bg: #EAF3EC;
+    --rose: #A8443C;
+    --headbg: #16243B;
+    --headtext: #FFFFFF;
+    --headsub: #9FB4CC;
+    --track: #2C3E58;
+    --live: #3F9E6E;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #E3EBF4;
+      --slate: #9CAFC4;
+      --mist: #78899E;
+      --ice: #1D2937;
+      --line: #2C3B4E;
+      --snow: #161F2B;
+      --paper: #0F1721;
+      --field: #1A2431;
+      --teal: #5CBCCC;
+      --amber-bg: #3A2E15;
+      --amber-line: #61501F;
+      --booked-bg: #16301F;
+      --rose: #E08076;
+      --headbg: #0A111A;
+      --headtext: #F1F6FB;
+      --headsub: #8BA2BC;
+      --track: #23303F;
+      --live: #4FB584;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #E3EBF4;
+    --slate: #9CAFC4;
+    --mist: #78899E;
+    --ice: #1D2937;
+    --line: #2C3B4E;
+    --snow: #161F2B;
+    --paper: #0F1721;
+    --field: #1A2431;
+    --teal: #5CBCCC;
+    --amber-bg: #3A2E15;
+    --amber-line: #61501F;
+    --booked-bg: #16301F;
+    --rose: #E08076;
+    --headbg: #0A111A;
+    --headtext: #F1F6FB;
+    --headsub: #8BA2BC;
+    --track: #23303F;
+    --live: #4FB584;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 0 80px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Noto Sans TC", -apple-system, "PingFang TC", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 20px; }
+
+  header.top {
+    background: var(--headbg);
+    color: var(--headtext);
+    padding: 34px 0 26px;
+    margin-bottom: 0;
+  }
+  header.top .wrap { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; justify-content: space-between; }
+  h1 {
+    font-family: "Noto Serif TC", "Songti TC", serif;
+    font-weight: 600;
+    font-size: 27px;
+    margin: 0 0 4px;
+    letter-spacing: .02em;
+    text-wrap: balance;
+  }
+  .sub { color: var(--headsub); font-size: 13px; margin: 0; letter-spacing: .04em; }
+
+  .meter { min-width: 240px; flex: 0 1 300px; }
+  .meter-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--headsub); letter-spacing: .06em; margin-bottom: 7px; }
+  .meter-head b { color: var(--headtext); font-weight: 500; font-family: "Roboto Mono", monospace; font-variant-numeric: tabular-nums; }
+  .track { height: 5px; background: var(--track); border-radius: 3px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--teal); transition: width .35s ease; }
+
+  /* ── 共編狀態列 ── */
+  .collab {
+    background: var(--ice);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 20px;
+  }
+  .collab .wrap {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding-top: 9px; padding-bottom: 9px;
+    font-size: 12.5px; color: var(--slate);
+  }
+  .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--mist); flex: none; }
+  .pulse.on { background: var(--live); }
+  .pulse.warn { background: var(--rose); }
+  #syncmsg { font-family: "Roboto Mono", monospace; font-size: 12px; letter-spacing: .01em; }
+  .whos { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--snow); border: 1px solid var(--line);
+    border-radius: 100px; padding: 2px 9px 2px 7px; font-size: 12px; color: var(--ink);
+  }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .chip.me { border-color: var(--teal); }
+  .nameinput {
+    font-family: inherit; font-size: 12.5px; color: var(--ink);
+    background: var(--field); border: 1px solid var(--line); border-radius: 100px;
+    padding: 3px 11px; width: 116px;
+  }
+  .nameinput:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
+
+  button {
+    font-family: inherit; font-size: 13.5px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--field); color: var(--ink);
+    padding: 7px 14px; border-radius: 7px; transition: border-color .15s, color .15s, background .15s;
+  }
+  button:hover { border-color: var(--slate); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  button.ghost { background: transparent; border-color: transparent; color: var(--slate); padding: 4px 8px; font-size: 12.5px; }
+  button.ghost:hover { background: var(--ice); color: var(--ink); }
+  button.danger:hover { color: var(--rose); border-color: var(--rose); }
+  button.armed { color: var(--rose); border-color: var(--rose); }
+
+  .confirmbar {
+    display: none; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: var(--amber-bg); border: 1px solid var(--amber-line);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 13.5px;
+  }
+  .confirmbar.on { display: flex; }
+  .confirmbar p { margin: 0; flex: 1 1 300px; }
+
+  .day {
+    display: grid;
+    grid-template-columns: 108px 1fr;
+    background: var(--snow);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .rail {
+    background: var(--ice);
+    padding: 16px 10px;
+    text-align: center;
+    border-right: 1px solid var(--line);
+  }
+  .rail input {
+    font-family: inherit; color: inherit; background: transparent;
+    border: 1px solid transparent; border-radius: 6px; text-align: center;
+    width: 100%; padding: 2px 4px;
+  }
+  .rail input:hover { border-color: var(--line); }
+  .rail input:focus { border-color: var(--teal); background: var(--field); }
+  .rail .md { font-family: "Roboto Mono", monospace; font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+  .rail .wd { display: flex; justify-content: center; align-items: baseline; gap: 1px; font-size: 12px; color: var(--slate); margin-top: 1px; }
+  .rail .wd input { width: 2.4em; text-align: left; padding: 1px 3px; font-size: 12px; }
+  .rail .tag {
+    display: block; margin: 9px auto 0; width: 62px;
+    font-size: 11px; letter-spacing: .08em;
+    color: var(--teal); border: 1px solid currentColor; border-radius: 4px; padding: 1px 4px;
+  }
+  .rail .tag:hover, .rail .tag:focus { border-color: var(--teal); }
+  .rail .tag::placeholder { color: var(--mist); letter-spacing: 0; }
+  .watchers { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; }
+  .watchers span { font-size: 10.5px; letter-spacing: .02em; line-height: 1.4; }
+
+  .body { padding: 16px 18px; }
+
+  .fieldrow { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: start; margin-bottom: 12px; }
+  .lbl { font-size: 12px; color: var(--mist); letter-spacing: .1em; padding-top: 7px; }
+  textarea, input.txt {
+    width: 100%; font-family: inherit; font-size: 14.5px; line-height: 1.6; color: var(--ink);
+    background: var(--field); border: 1px solid transparent; border-radius: 7px;
+    padding: 6px 9px; resize: none; overflow: hidden;
+  }
+  textarea:hover, input.txt:hover { border-color: var(--line); }
+  textarea:focus, input.txt:focus { border-color: var(--teal); }
+  textarea::placeholder, input::placeholder { color: var(--mist); }
+
+  textarea.bk { background: var(--booked-bg); }
+  textarea.bk:focus { background: var(--field); }
+
+  .todos { list-style: none; margin: 0; padding: 0; }
+  .todo { display: flex; gap: 9px; align-items: flex-start; padding: 3px 0; }
+  .todo input[type=checkbox] { margin: 8px 0 0; width: 15px; height: 15px; accent-color: var(--teal); flex: none; cursor: pointer; }
+  .todo input.txt { background: var(--amber-bg); }
+  .todo.done input.txt { background: transparent; color: var(--mist); text-decoration: line-through; }
+  .todo .del { opacity: 0; flex: none; }
+  .todo:hover .del, .todo:focus-within .del { opacity: 1; }
+
+  .foot { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 22px; }
+  h2 { font-family: "Noto Serif TC", "Songti TC", serif; font-size: 18px; font-weight: 600; margin: 0 0 12px; }
+  .card { background: var(--snow); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .legend { font-size: 12.5px; color: var(--slate); margin: 0 0 22px; max-width: 68ch; }
+  .legend span.k { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--amber-bg); border: 1px solid var(--amber-line); margin-right: 5px; vertical-align: -1px; }
+
+  @media (max-width: 620px) {
+    .day { grid-template-columns: 1fr; }
+    .rail { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; text-align: left; border-right: none; border-bottom: 1px solid var(--line); padding: 8px 14px; }
+    .rail input { width: auto; text-align: left; }
+    .rail .md { width: 76px; }
+    .rail .wd { margin-top: 0; }
+    .rail .tag { margin-top: 0; margin-left: auto; width: 62px; }
+    .watchers { flex-direction: row; flex-basis: 100%; margin-top: 0; gap: 8px; }
+    .fieldrow { grid-template-columns: 1fr; gap: 2px; }
+    .lbl { padding-top: 0; }
+    .whos { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fill { transition: none; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    header.top { background: #fff; color: #000; border-bottom: 2px solid #000; }
+    h1 { color: #000; }
+    .sub, .meter, .bar, .collab, .del, button { display: none !important; }
+    .day { break-inside: avoid; border-color: #999; background: #fff; }
+    .rail { background: #f4f4f4; }
+    textarea, input.txt, .rail input { border-color: #ddd !important; background: #fff !important; color: #000 !important; box-shadow: none !important; }
+    textarea.bk, .todo input.txt { background: #f6f6f6 !important; }
+  }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>2026 白馬滑雪行程</h1>
+      <p class="sub">1/18 — 1/28　台北 · 甲府 · 栂池 · 東京</p>
+    </div>
+    <div class="meter">
+      <div class="meter-head"><span>待定項目已完成</span><b id="mnum">0 / 0</b></div>
+      <div class="track"><div class="fill" id="mfill"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="collab">
+  <div class="wrap">
+    <span class="pulse" id="pulse"></span>
+    <span id="syncmsg">連線中…</span>
+    <div class="whos" id="who"></div>
+    <input class="nameinput" id="myname" maxlength="16" placeholder="你的名字" aria-label="你的名字，隊友會看到">
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="bar">
+    <button data-act="addDay">＋ 新增一天</button>
+    <button data-act="dump">複製全部內容</button>
+    <button data-act="print">列印 / 存成 PDF</button>
+    <button data-act="export">匯出 JSON</button>
+    <button data-act="importPick">匯入 JSON</button>
+    <input type="file" id="imp" accept=".json" style="display:none">
+    <button class="danger" data-act="reset">還原成初始版本</button>
+  </div>
+
+  <div class="confirmbar" id="confirmbar">
+    <p id="confirmmsg"></p>
+    <button class="danger" data-act="confirmYes">確定覆蓋</button>
+    <button data-act="confirmNo">取消</button>
+  </div>
+
+  <p class="legend"><span class="k"></span>「待定」是已經確定要做、但還沒訂的事情，訂好就打勾。「待確認」是還沒決定或需要查證的事。所有修改自動儲存，隊友的畫面會即時更新。</p>
+
+  <div id="days"></div>
+
+  <div id="dumpbox" style="display:none; margin-top:16px;">
+    <div class="card">
+      <p style="margin:0 0 8px; font-size:13px; color:var(--slate);">全選下面的文字複製（Ctrl/⌘+A 再 Ctrl/⌘+C），就能貼到任何地方：</p>
+      <textarea id="dumptext" rows="12" style="border-color:var(--line); font-family:'Roboto Mono',monospace; font-size:12.5px;"></textarea>
+    </div>
+  </div>
+
+  <div class="foot">
+    <h2>跨日待定</h2>
+    <div class="card">
+      <ul class="todos" id="globalTodos"></ul>
+      <button class="ghost" data-act="addTodo" data-arg="g">＋ 新增待定項目</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    <h2>備忘</h2>
+    <div class="card">
+      <textarea id="memo" data-k="memo" rows="3" placeholder="臨時想到的事情寫這裡"></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+const LKEY = 'trip:jp-ski-2026';
+const NKEY = 'trip:my-name';
+const CID = Math.random().toString(36).slice(2, 10);
+const PALETTE = ['#1F7A8C', '#B0790F', '#8C4A2F', '#3C6E4E', '#6A4C93', '#2E7D9E', '#A8443C', '#4B7A5E'];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nid = p => (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const byOrder = (a, b) => (a.order || 0) - (b.order || 0) || (a.id < b.id ? -1 : 1);
+
+let db = null, room = null, downloads = null, shared = false;
+let state = { days: [], memo: '', gtodos: [] };
+let peers = [];
+let myName = '';
+let myColor = PALETTE[0];
+
+/* ────────────────────────── 初始行程 ────────────────────────── */
+
+function seed() {
+  const mk = t => ({ id: nid('t'), text: t, done: false });
+  const days = [
+    { md: '1/18', wd: '一', tag: '移動',
+      plan: '台北–成田 08:50–12:25\n入境後前往甲府（約 3hr）\n晚餐：東京鮨 or Osakana 居酒',
+      stay: 'Dormy Inn 甲府丸之內（已訂）',
+      bk: '機票：台北–成田 08:50–12:25（訂位代號？）\n住宿：Dormy Inn 甲府丸之內（金額？）',
+      todos: [mk('成田→甲府車票（N\'EX／特急あずさ 或高速巴士）'), mk('晚餐訂位')],
+      notes: '路線與轉乘方式待定；晚餐兩家二選一' },
+    { md: '1/19', wd: '二', tag: '移動',
+      plan: '10:00 退房、取車\n11:00 Sadoya Winery\n12:00 出發白馬\n13:30 簗・鰻魚飯\n17:00 抵達住宿',
+      stay: '栂池 Espoir Misawa',
+      bk: '栂池 Espoir Misawa 1/19–1/24 五晚\n總額 207,445 円／已付訂金 45,000 円／尾款 162,445 円',
+      todos: [mk('租車（四驅＋雪胎）'), mk('Sadoya 酒莊參觀／試飲'), mk('簗 鰻魚飯訂位')],
+      notes: '還車地點會影響異地還車費；鰻魚店公休日要查' },
+    { md: '1/20', wd: '三', tag: '滑雪', plan: '滑雪日（私人課）', stay: '栂池 Espoir Misawa', bk: '住宿同上',
+      todos: [mk('私人教練'), mk('雪票'), mk('雪具租借')],
+      notes: '教練時段與費用；租具尺寸（身高／體重／鞋碼）' },
+    { md: '1/21', wd: '四', tag: '滑雪', plan: '滑雪日（團體課）', stay: '栂池 Espoir Misawa', bk: '住宿同上',
+      todos: [mk('團體課報名'), mk('雪票')],
+      notes: '報名截止日；分級與集合地點' },
+    { md: '1/22', wd: '五', tag: '外出', plan: '外出一日遊', stay: '栂池 Espoir Misawa', bk: '住宿同上',
+      todos: [mk('目的地確定後訂門票／交通')],
+      notes: '候選：松本城／地獄谷猴園／白馬周邊溫泉。自駕或搭巴士？' },
+    { md: '1/23', wd: '六', tag: '滑雪', plan: '滑雪日（團體課）', stay: '栂池 Espoir Misawa', bk: '住宿同上',
+      todos: [mk('團體課報名'), mk('雪票')],
+      notes: '同 1/21' },
+    { md: '1/24', wd: '日', tag: '移動',
+      plan: '10:00 退房（行李寄放）\n上午滑雪至中午\n約 13:00 離開白馬\n16:00–17:30 京王高尾山溫泉（用餐＋泡湯）\n約 19:00 抵達豐洲',
+      stay: 'La Vista Tokyo Bay 豐洲（已訂）',
+      bk: 'La Vista Tokyo Bay 1/24–1/28 四晚（訂位代號？金額？）',
+      todos: [mk('半日雪票'), mk('飯店停車位')],
+      notes: '白馬→高尾山口約 250km／4hr 起，遇雪更久；溫泉刺青規定；週日中央道回程車潮' },
+    { md: '1/25', wd: '一', tag: '東京', plan: '', stay: 'La Vista Tokyo Bay', bk: '住宿同上', todos: [], notes: '行程未定' },
+    { md: '1/26', wd: '二', tag: '東京', plan: '', stay: 'La Vista Tokyo Bay', bk: '住宿同上', todos: [], notes: '行程未定' },
+    { md: '1/27', wd: '三', tag: '東京', plan: '', stay: 'La Vista Tokyo Bay', bk: '住宿同上', todos: [], notes: '行程未定；離境前採買／退稅' },
+    { md: '1/28', wd: '四', tag: '回程',
+      plan: '10:00 退房\n成田–台北 14:00–17:05', stay: '—',
+      bk: '機票：成田–台北 14:00–17:05（同去程訂位代號）',
+      todos: [mk('豐洲→成田交通（利木津巴士需預約）')],
+      notes: '車程抓 2hr，建議 11:30 前到機場' }
+  ];
+  days.forEach((d, i) => { d.id = nid('d'); d.order = (i + 1) * 10; });
+  return {
+    days,
+    memo: '',
+    gtodos: [
+      mk('白馬住宿尾款 162,445 円（207,445 − 45,000 訂金）'),
+      mk('旅遊平安險 + 滑雪意外險'),
+      mk('駕照日文譯本（監理站當場可拿）'),
+      mk('eSIM 或 Wi-Fi 分享器')
+    ]
+  };
+}
+
+const FIELDS = ['md', 'wd', 'tag', 'plan', 'stay', 'bk', 'notes'];
+
+function normDay(raw, i) {
+  const d = { id: raw.id || nid('d'), order: typeof raw.order === 'number' ? raw.order : (i + 1) * 10, todos: [] };
+  FIELDS.forEach(f => { d[f] = typeof raw[f] === 'string' ? raw[f] : ''; });
+  if (Array.isArray(raw.todos)) {
+    d.todos = raw.todos.filter(t => t && typeof t === 'object')
+      .map(t => ({ id: String(t.id || nid('t')), text: typeof t.text === 'string' ? t.text : '', done: !!t.done }));
+  }
+  return d;
+}
+function normalize(raw) {
+  const o = raw && typeof raw === 'object' ? raw : {};
+  const days = (Array.isArray(o.days) ? o.days : []).map(normDay);
+  days.sort(byOrder);
+  const g = Array.isArray(o.gtodos) ? o.gtodos : (Array.isArray(o.global) ? o.global : []);
+  return {
+    days,
+    memo: typeof o.memo === 'string' ? o.memo : '',
+    gtodos: g.filter(t => t && typeof t === 'object')
+      .map(t => ({ id: String(t.id || nid('t')), text: typeof t.text === 'string' ? t.text : '', done: !!t.done }))
+  };
+}
+const dayBody = d => ({ order: d.order, md: d.md, wd: d.wd, tag: d.tag, plan: d.plan, stay: d.stay, bk: d.bk, notes: d.notes, todos: d.todos });
+
+/* ────────────────────────── 畫面 ────────────────────────── */
+
+function grow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+
+function todoHTML(t, scope) {
+  return '<li class="todo' + (t.done ? ' done' : '') + '">' +
+    '<input type="checkbox"' + (t.done ? ' checked' : '') + ' aria-label="已訂好了" data-k="c|' + scope + '|' + t.id + '">' +
+    '<input class="txt" value="' + esc(t.text) + '" placeholder="要訂什麼？" data-k="t|' + scope + '|' + t.id + '">' +
+    '<button class="ghost del" aria-label="刪除這一項" data-act="delTodo" data-arg="' + scope + '|' + t.id + '">✕</button></li>';
+}
+
+function fieldRow(label, inner) {
+  return '<div class="fieldrow"><div class="lbl">' + label + '</div>' + inner + '</div>';
+}
+
+function dayHTML(d) {
+  const k = f => 'd|' + d.id + '|' + f;
+  return '<section class="day" data-day="' + d.id + '">' +
+    '<div class="rail">' +
+      '<input class="md" value="' + esc(d.md) + '" placeholder="1/18" aria-label="日期" data-k="' + k('md') + '">' +
+      '<div class="wd"><span>星期</span><input value="' + esc(d.wd) + '" placeholder="？" aria-label="星期幾" data-k="' + k('wd') + '"></div>' +
+      '<input class="tag" value="' + esc(d.tag) + '" placeholder="標籤" aria-label="標籤" data-k="' + k('tag') + '">' +
+      '<div class="watchers" data-watchers="' + d.id + '"></div>' +
+    '</div>' +
+    '<div class="body">' +
+      fieldRow('行程', '<textarea rows="1" placeholder="這天要做什麼" data-k="' + k('plan') + '">' + esc(d.plan) + '</textarea>') +
+      fieldRow('住宿', '<input class="txt" value="' + esc(d.stay) + '" placeholder="住哪裡" data-k="' + k('stay') + '">') +
+      fieldRow('已預約', '<textarea class="bk" rows="1" placeholder="訂位代號／金額／聯絡電話" data-k="' + k('bk') + '">' + esc(d.bk) + '</textarea>') +
+      fieldRow('待定', '<div><ul class="todos">' + d.todos.map(t => todoHTML(t, d.id)).join('') + '</ul>' +
+        '<button class="ghost" data-act="addTodo" data-arg="' + d.id + '">＋ 新增</button></div>') +
+      fieldRow('待確認', '<textarea rows="1" placeholder="還沒決定或要查證的事" data-k="' + k('notes') + '">' + esc(d.notes) + '</textarea>') +
+      '<button class="ghost danger" data-act="delDay" data-arg="' + d.id + '">刪除這一天</button>' +
+    '</div></section>';
+}
+
+let lastKey = null;
+const structureKey = () =>
+  state.days.map(d => d.id + '~' + d.todos.map(t => t.id).join(',')).join('|') +
+  '#' + state.gtodos.map(t => t.id).join(',');
+
+function render() {
+  disarm();
+  $('days').innerHTML = state.days.map(dayHTML).join('');
+  $('globalTodos').innerHTML = state.gtodos.map(t => todoHTML(t, 'g')).join('');
+  $('memo').value = state.memo;
+  document.querySelectorAll('textarea').forEach(grow);
+  lastKey = structureKey();
+  meter();
+  paintPeers();
+}
+
+function valueFor(k) {
+  const p = k.split('|');
+  if (p[0] === 'memo') return state.memo;
+  if (p[0] === 'd') { const d = state.days.find(x => x.id === p[1]); return d ? d[p[2]] : undefined; }
+  const t = listOf(p[1]).find(x => x.id === p[2]);
+  if (!t) return undefined;
+  return p[0] === 'c' ? t.done : t.text;
+}
+
+/* 遠端更新只改動沒被本人游標佔住的欄位，打字才不會被別人的同步打斷 */
+function patchDOM() {
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const v = valueFor(el.dataset.k);
+    if (v === undefined) return;
+    if (el.type === 'checkbox') {
+      if (el.checked !== !!v) el.checked = !!v;
+      const li = el.closest('.todo');
+      if (li) li.classList.toggle('done', !!v);
+      return;
+    }
+    if (el === document.activeElement) return;
+    if (el.value !== v) { el.value = v; if (el.tagName === 'TEXTAREA') grow(el); }
+  });
+}
+
+function apply() {
+  const k = structureKey();
+  if (k !== lastKey) {
+    const a = document.activeElement;
+    const keep = a && a.dataset && a.dataset.k ? { k: a.dataset.k, s: a.selectionStart, e: a.selectionEnd } : null;
+    render();
+    if (keep) {
+      const el = document.querySelector('[data-k="' + keep.k + '"]');
+      if (el) { el.focus(); try { el.setSelectionRange(keep.s, keep.e); } catch (err) { /* checkbox 沒有選取範圍 */ } }
+    }
+  } else {
+    patchDOM();
+    meter();
+    paintPeers();
+  }
+}
+
+function meter() {
+  const all = state.days.reduce((a, d) => a.concat(d.todos), []).concat(state.gtodos);
+  const done = all.filter(t => t.done).length;
+  $('mnum').textContent = done + ' / ' + all.length;
+  $('mfill').style.width = (all.length ? done / all.length * 100 : 0) + '%';
+}
+
+const listOf = scope => scope === 'g' ? state.gtodos : ((state.days.find(d => d.id === scope) || {}).todos || []);
+
+/* ────────────────────────── 儲存 ────────────────────────── */
+
+let statusTimer = null;
+function setStatus(msg, cls) {
+  $('syncmsg').textContent = msg;
+  $('pulse').className = 'pulse' + (cls ? ' ' + cls : '');
+}
+function synced() {
+  clearTimeout(statusTimer);
+  const t = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+  setStatus(shared ? '大家共用同一份　·　已同步 ' + t : '本機模式　·　已儲存 ' + t, shared ? 'on' : '');
+}
+function failed(e) {
+  const code = e && e.code;
+  if (code === 'revoked' || code === 'not_granted') { shared = false; setStatus('已失去共同編輯權限，改成本機儲存', 'warn'); saveLocal(); return; }
+  if (code === 'quota_exceeded') { setStatus('資料量已達上限，請先刪掉用不到的日子', 'warn'); return; }
+  setStatus('同步失敗，稍後會自動再試', 'warn');
+}
+
+let localTimer = null;
+function saveLocal() {
+  clearTimeout(localTimer);
+  localTimer = setTimeout(() => {
+    try { localStorage.setItem(LKEY, JSON.stringify(state)); synced(); }
+    catch (e) { setStatus('無法儲存，修改只留在這個畫面', 'warn'); }
+  }, 400);
+}
+
+const pend = new Map();
+function enqueue(path, patch, full, now) {
+  if (!shared) { saveLocal(); return; }
+  let q = pend.get(path);
+  if (!q) { q = { patch: {}, full: full, timer: null }; pend.set(path, q); }
+  Object.assign(q.patch, patch);
+  q.full = full;
+  clearTimeout(q.timer);
+  setStatus('同步中…', 'on');
+  if (now) flush(path); else q.timer = setTimeout(() => flush(path), 450);
+}
+async function flush(path) {
+  const q = pend.get(path);
+  if (!q) return;
+  pend.delete(path);
+  clearTimeout(q.timer);
+  try { await db.doc(path).update(q.patch); synced(); }
+  catch (e) {
+    if (e && e.code === 'invalid_argument') {
+      // 文件還不存在（剛新增的一天）——改成整份寫入
+      try { await db.doc(path).set(q.full()); synced(); } catch (e2) { failed(e2); }
+      return;
+    }
+    failed(e);
+  }
+}
+function flushAll() { Array.from(pend.keys()).forEach(flush); }
+
+function writeDay(id, patch, now) {
+  const d = state.days.find(x => x.id === id);
+  if (!d) return;
+  enqueue('days/' + id, patch, () => dayBody(d), now);
+}
+function writeGlobal(patch, now) {
+  enqueue('meta/global', patch, () => ({ memo: state.memo, todos: state.gtodos }), now);
+}
+function writeTodos(scope, now) {
+  if (scope === 'g') writeGlobal({ todos: state.gtodos }, now);
+  else writeDay(scope, { todos: listOf(scope) }, now);
+}
+
+/* ────────────────────────── 操作 ────────────────────────── */
+
+function onEdit(k, v) {
+  const p = k.split('|');
+  if (p[0] === 'memo') { state.memo = v; writeGlobal({ memo: v }); return; }
+  if (p[0] === 'd') {
+    const d = state.days.find(x => x.id === p[1]);
+    if (!d) return;
+    d[p[2]] = v;
+    const patch = {}; patch[p[2]] = v;
+    writeDay(d.id, patch);
+    return;
+  }
+  const t = listOf(p[1]).find(x => x.id === p[2]);
+  if (!t) return;
+  t.text = v;
+  writeTodos(p[1]);
+}
+
+function onToggle(k, checked) {
+  const p = k.split('|');
+  const t = listOf(p[1]).find(x => x.id === p[2]);
+  if (!t) return;
+  t.done = checked;
+  const li = document.querySelector('[data-k="' + k + '"]').closest('.todo');
+  if (li) li.classList.toggle('done', checked);
+  meter();
+  writeTodos(p[1], true);
+}
+
+/* 兩段式確認：iframe 裡的 confirm() 可能被瀏覽器擋掉，所以不用系統對話框 */
+let armed = null, armTimer = null;
+function disarm() {
+  clearTimeout(armTimer);
+  if (armed && armed.isConnected) { armed.textContent = armed.dataset.orig; armed.classList.remove('armed'); }
+  armed = null;
+}
+function arm(btn, label) {
+  if (armed === btn) { disarm(); return true; }
+  disarm();
+  armed = btn;
+  btn.dataset.orig = btn.textContent;
+  btn.textContent = label;
+  btn.classList.add('armed');
+  armTimer = setTimeout(disarm, 5000);
+  return false;
+}
+
+let pendingImport = null;
+function askImport(next, filename) {
+  pendingImport = next;
+  $('confirmmsg').textContent = shared
+    ? '用 ' + filename + ' 覆蓋整份行程？所有人看到的內容都會換掉。'
+    : '用 ' + filename + ' 覆蓋整份行程？目前的內容會被換掉。';
+  $('confirmbar').classList.add('on');
+  $('confirmbar').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+const ACTIONS = {
+  confirmYes() {
+    const next = pendingImport;
+    ACTIONS.confirmNo();
+    if (next) replaceAll(next);
+  },
+  confirmNo() {
+    pendingImport = null;
+    $('confirmbar').classList.remove('on');
+  },
+  addDay() {
+    const order = state.days.reduce((m, d) => Math.max(m, d.order || 0), 0) + 10;
+    const d = normDay({ id: nid('d'), order: order });
+    state.days.push(d);
+    render();
+    if (shared) db.doc('days/' + d.id).set(dayBody(d)).then(synced, failed); else saveLocal();
+    const el = document.querySelector('[data-k="d|' + d.id + '|md"]');
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
+  },
+  delDay(id, btn) {
+    const d = state.days.find(x => x.id === id);
+    if (!d) return;
+    if (!arm(btn, shared ? '再按一次，所有人都會少這天' : '再按一次確認刪除')) return;
+    state.days = state.days.filter(x => x.id !== id);
+    render();
+    if (shared) { pend.delete('days/' + id); db.doc('days/' + id).delete().then(synced, failed); }
+    else saveLocal();
+  },
+  addTodo(scope) {
+    const t = { id: nid('t'), text: '', done: false };
+    listOf(scope).push(t);
+    render();
+    writeTodos(scope, true);
+    const el = document.querySelector('[data-k="t|' + scope + '|' + t.id + '"]');
+    if (el) el.focus();
+  },
+  delTodo(arg) {
+    const p = arg.split('|');
+    const arr = listOf(p[0]);
+    const i = arr.findIndex(x => x.id === p[1]);
+    if (i < 0) return;
+    arr.splice(i, 1);
+    render();
+    writeTodos(p[0], true);
+  },
+  print() { window.print(); },
+  dump() {
+    const mark = t => (t.done ? '[已訂] ' : '[未訂] ') + t.text;
+    let s = '2026 白馬滑雪行程\n\n';
+    state.days.forEach(d => {
+      s += '【' + (d.md || '未定') + (d.wd ? '（星期' + d.wd + '）' : '') + (d.tag ? ' ' + d.tag : '') + '】\n';
+      s += '行程：' + (d.plan || '未定').replace(/\n/g, ' / ') + '\n';
+      s += '住宿：' + (d.stay || '未定') + '\n';
+      s += '已預約：' + (d.bk || '無').replace(/\n/g, ' / ') + '\n';
+      s += '待定：' + (d.todos.length ? d.todos.map(mark).join('、') : '無') + '\n';
+      s += '待確認：' + (d.notes || '無') + '\n\n';
+    });
+    s += '【跨日待定】\n' + state.gtodos.map(t => (t.done ? '[已完成] ' : '[未完成] ') + t.text).join('\n');
+    if (state.memo) s += '\n\n【備忘】\n' + state.memo;
+    const box = $('dumpbox'), ta = $('dumptext');
+    box.style.display = 'block';
+    ta.value = s;
+    ta.focus(); ta.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(s).catch(() => {});
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  },
+  async export() {
+    const text = JSON.stringify(state, null, 2);
+    if (downloads) {
+      try { await downloads.save({ filename: 'itinerary.json', data: text }); setStatus('已存下 itinerary.json', shared ? 'on' : ''); }
+      catch (e) {
+        if (e && e.code === 'declined') return;
+        setStatus('這個畫面沒辦法存檔，請改用「複製全部內容」', 'warn');
+      }
+      return;
+    }
+    const blob = new Blob([text], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'itinerary.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  },
+  importPick() { $('imp').click(); },
+  reset(_, btn) {
+    if (!arm(btn, shared ? '再按一次，清掉所有人的修改' : '再按一次確認還原')) return;
+    replaceAll(seed());
+  }
+};
+
+async function replaceAll(next) {
+  if (!shared) { state = next; render(); saveLocal(); return; }
+  setStatus('寫入中…', 'on');
+  try {
+    const snap = await db.collection('days').get();
+    const keep = {};
+    next.days.forEach(d => { keep[d.id] = true; });
+    await Promise.all(snap.docs.filter(d => !keep[d.id]).map(d => db.doc('days/' + d.id).delete()));
+    await Promise.all(next.days.map(d => db.doc('days/' + d.id).set(dayBody(d))));
+    await db.doc('meta/global').set({ memo: next.memo, todos: next.gtodos });
+    synced();
+  } catch (e) { failed(e); }
+}
+
+function importFile(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let next;
+    try {
+      next = normalize(JSON.parse(rd.result));
+      if (!next.days.length) throw new Error('沒有任何日期');
+    } catch (e) {
+      setStatus('匯入失敗：這不是行程表的 JSON 檔', 'warn');
+      input.value = '';
+      return;
+    }
+    askImport(next, f.name);
+    input.value = '';
+  };
+  rd.readAsText(f);
+}
+
+/* ────────────────────────── 在線上的人 ────────────────────────── */
+
+function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+
+let litFields = [];
+function paintPeers() {
+  litFields.forEach(el => { el.style.boxShadow = ''; el.removeAttribute('title'); });
+  litFields = [];
+  document.querySelectorAll('[data-watchers]').forEach(el => { el.innerHTML = ''; });
+  if (!room) { $('who').innerHTML = ''; return; }
+
+  const claims = new Map();
+  const chips = [];
+  peers.forEach(p => {
+    const pr = p.presence || {};
+    const name = typeof pr.name === 'string' && pr.name.trim() ? pr.name.trim().slice(0, 16) : '訪客';
+    const color = typeof pr.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(pr.color) ? pr.color : '#8A9AAE';
+    const me = p.isMe && p.sameTab;
+    chips.push('<span class="chip' + (me ? ' me' : '') + '"><i style="background:' + color + '"></i>' + esc(name) + (me ? '（你）' : '') + '</span>');
+    if (!p.isMe && typeof pr.at === 'string' && pr.at) {
+      if (!claims.has(pr.at)) claims.set(pr.at, []);
+      claims.get(pr.at).push({ name: name, color: color });
+    }
+  });
+  $('who').innerHTML = chips.join('');
+
+  const perDay = new Map();
+  claims.forEach((who, k) => {
+    const el = document.querySelector('[data-k="' + k + '"]');
+    if (el) {
+      el.style.boxShadow = '0 0 0 2px ' + who[0].color;
+      el.title = who.map(w => w.name).join('、') + ' 正在編輯';
+      litFields.push(el);
+    }
+    const p = k.split('|');
+    const dayId = p[0] === 'd' ? p[1] : (p[0] === 't' || p[0] === 'c') && p[1] !== 'g' ? p[1] : null;
+    if (dayId) {
+      if (!perDay.has(dayId)) perDay.set(dayId, new Map());
+      who.forEach(w => perDay.get(dayId).set(w.name, w.color));
+    }
+  });
+  perDay.forEach((who, dayId) => {
+    const box = document.querySelector('[data-watchers="' + dayId + '"]');
+    if (!box) return;
+    const rows = [];
+    who.forEach((color, name) => { rows.push('<span style="color:' + color + '">● ' + esc(name) + '</span>'); });
+    box.innerHTML = rows.join('');
+  });
+}
+
+function announce(patch) { if (room) room.presence(patch).catch(() => {}); }
+
+/* ────────────────────────── 啟動 ────────────────────────── */
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'myname') {
+    myName = el.value;
+    try { localStorage.setItem(NKEY, myName); } catch (err) { /* 無痕模式 */ }
+    announce({ name: myName });
+    return;
+  }
+  const k = el.dataset && el.dataset.k;
+  if (!k) return;
+  if (el.tagName === 'TEXTAREA') grow(el);
+  onEdit(k, el.value);
+});
+document.addEventListener('change', e => {
+  if (e.target.type === 'checkbox' && e.target.dataset.k) onToggle(e.target.dataset.k, e.target.checked);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b && ACTIONS[b.dataset.act]) ACTIONS[b.dataset.act](b.dataset.arg, b);
+});
+document.addEventListener('focusin', e => { if (e.target.dataset && e.target.dataset.k) announce({ at: e.target.dataset.k }); });
+document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.k) announce({ at: null }); });
+$('imp').addEventListener('change', e => importFile(e.target));
+window.addEventListener('blur', flushAll);
+window.addEventListener('pagehide', flushAll);
+
+(async function init() {
+  try { myName = localStorage.getItem(NKEY) || ''; } catch (e) { /* 無痕模式 */ }
+  $('myname').value = myName;
+  myColor = PALETTE[hash(CID) % PALETTE.length];
+
+  let raw = null;
+  try { raw = localStorage.getItem(LKEY); } catch (e) { /* 無痕模式 */ }
+  state = raw ? normalize(JSON.parse(raw)) : seed();
+  render();
+  setStatus('本機模式　·　修改只存在這台裝置');
+
+  const use = window.claude && typeof window.claude.use === 'function' ? window.claude.use.bind(window.claude) : null;
+  if (!use) return;
+
+  try { db = await use('db'); } catch (e) { db = null; }
+  if (db) {
+    shared = true;
+    setStatus('連線中…', 'on');
+    try {
+      // 第一個打開的人負責寫入初始行程；用租約避免兩個人同時寫進去
+      const initDoc = db.doc('meta/init');
+      const first = await initDoc.get();
+      if (!first.exists) {
+        const lease = await initDoc.acquire({ holder: CID, ttlMs: 20000 });
+        if (lease.acquired) {
+          const again = await initDoc.get();
+          if (!(again.data() || {}).seeded) {
+            const fresh = seed();
+            await Promise.all(fresh.days.map(d => db.doc('days/' + d.id).set(dayBody(d))));
+            await db.doc('meta/global').set({ memo: fresh.memo, todos: fresh.gtodos });
+            await initDoc.set({ seeded: true, at: new Date().toISOString() });
+          }
+        }
+      }
+      db.collection('days').onSnapshot(snap => {
+        state.days = snap.docs.map((doc, i) => normDay(Object.assign({ id: doc.id }, doc.data() || {}), i)).sort(byOrder);
+        apply();
+        synced();
+      }, failed);
+      db.doc('meta/global').onSnapshot(snap => {
+        const d = snap.data() || {};
+        state.memo = typeof d.memo === 'string' ? d.memo : '';
+        state.gtodos = normalize({ gtodos: d.todos }).gtodos;
+        apply();
+      }, failed);
+    } catch (e) { failed(e); }
+  }
+
+  try { downloads = await use('downloads'); } catch (e) { downloads = null; }
+
+  try { room = await use('room'); } catch (e) { room = null; }
+  if (room) {
+    announce({ name: myName, color: myColor, at: null });
+    room.onPeers(change => { peers = change.peers; paintPeers(); }, () => { room = null; paintPeers(); });
+  }
+})();
+</script>
